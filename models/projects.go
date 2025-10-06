@@ -160,8 +160,16 @@ func (m ProjectsModel) Update(msg tea.Msg) (ProjectsModel, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
-		listWidth := int(float64(m.width) * 0.4)
-		detailWidth := m.width - listWidth - 1
+
+		var listWidth, detailWidth int
+		if m.width < 80 {
+			listWidth = m.width
+			detailWidth = m.width
+		} else {
+			listWidth = int(float64(m.width) * 0.4)
+			detailWidth = m.width - listWidth - 1
+		}
+
 		m.list.SetSize(listWidth-4, m.height)
 
 		if !m.ready {
@@ -319,6 +327,21 @@ func (m ProjectsModel) View() string {
 	if m.loadingRepos {
 		spinnerText := m.spinner.View() + " Loading projects..."
 		return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, spinnerText)
+	}
+
+	isSmallScreen := m.width < 80
+
+	if isSmallScreen {
+		if m.FocusDetail && m.selectedRepo != nil {
+			if m.loadingReadme {
+				spinnerText := "   " + m.spinner.View() + " Loading README..."
+				return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, spinnerText)
+			} else {
+				return m.viewport.View()
+			}
+		} else {
+			return m.list.View()
+		}
 	}
 
 	listWidth := int(float64(m.width) * 0.4)
