@@ -62,8 +62,9 @@ func (m AboutModel) View() string {
 }
 
 func (m AboutModel) getContent() string {
-	sectionStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("255"))
-	pad := ""
+	sectionStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("255")).
+		Width(m.width)
 
 	extensions := []string{".html", ".css", ".js", ".scss", ".xd", ".fig", ".ts", ".tsx", ".cpp", ".go", ".lua", ".glsl"}
 	var coloredExts string
@@ -77,21 +78,33 @@ func (m AboutModel) getContent() string {
 
 	emailStyle := lipgloss.NewStyle().Foreground(lipgloss.Color(styles.GetRandomColor()))
 
-	separatorStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
+	separatorStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("240")).
+		Width(m.width)
+
+	// Create separator based on width
+	separator := ""
+	sepWidth := m.width
+	if sepWidth > 60 {
+		sepWidth = 60
+	}
+	for i := 0; i < sepWidth; i++ {
+		separator += "─"
+	}
 
 	return lipgloss.JoinVertical(
 		lipgloss.Left,
 		"",
 		"",
-		pad+sectionStyle.Render(" My name is Neon and I'm a UI and Frontend Web Developer."),
+		sectionStyle.Render(" My name is Neon and I'm a UI and Frontend Web Developer."),
 		"",
-		pad+separatorStyle.Render("────────────────────────────────────────────────────────────"),
+		separatorStyle.Render(separator),
 		"",
-		pad+sectionStyle.Render("⚙️  I use daily: ")+coloredExts,
+		sectionStyle.Render("⚙️  I use daily: "+coloredExts),
 		"",
-		pad+sectionStyle.Render("💬 Ping me about UI Design / Web Design / Development / Shaders / WEBGL"),
+		sectionStyle.Render("💬 Ping me about UI Design / Web Design / Development / Shaders / WEBGL"),
 		"",
-		pad+sectionStyle.Render("📫 Reach me: ")+emailStyle.Render("me@aruu.me"),
+		sectionStyle.Render("📫 Reach me: "+emailStyle.Render("me@aruu.me")),
 		"",
 	)
 }
